@@ -15,7 +15,10 @@
 update-protos:
 	@./get_protos.sh
 
-lint:
+test-cilium-kind:
+	@bash files/common/scripts/cilium_kind_provisioner_test.sh
+
+lint: test-cilium-kind
 	@cp files/common/Makefile.common.mk files/Makefile.core.mk
 	@echo >files/Makefile.overrides.mk "BUILD_WITH_CONTAINER ?= 1"
 	@cd files && make -f Makefile lint-all
