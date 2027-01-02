@@ -418,10 +418,10 @@ function install_cilium {
     echo "Cannot find the kind API server's IPv4 address." >&2
     return 1
   fi
-  # Keep BPF host routing and masquerading enabled. Endpoint routes avoid the
-  # ENABLE_SKIP_FIB path in this pinned version, allowing host-local fallback.
+  # Pin for reproducible CI; jobs can override CILIUM_VERSION to test other releases.
+  # Endpoint routes allow host-local fallback with BPF host routing enabled.
   helm upgrade --install cilium oci://quay.io/cilium/charts/cilium \
-    --version 1.18.14 --namespace kube-system \
+    --version "${CILIUM_VERSION:-1.18.17}" --namespace kube-system \
     --set cni.exclusive=false \
     --set ipam.mode=kubernetes \
     --set operator.replicas=1 \

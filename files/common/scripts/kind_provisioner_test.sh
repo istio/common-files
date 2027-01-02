@@ -54,11 +54,15 @@ helm_status=0
 docker_status=0
 kubectl_status=0
 install_cilium test-cluster
-for flag in '1.18.14' 'bpf.hostLegacyRouting=false' 'bpf.masquerade=true' \
+for flag in '1.18.17' 'bpf.hostLegacyRouting=false' 'bpf.masquerade=true' \
   'endpointRoutes.enabled=true' 'cni.exclusive=false' 'kubeProxyReplacement=true' \
   'k8sServiceHost=172.18.0.2' 'test-cluster-control-plane' 'daemonset/cilium'; do
   grep -Fxq -- "${flag}" "${calls}"
 done
+
+: > "${calls}"
+CILIUM_VERSION=1.19.0 install_cilium test-cluster
+grep -Fxq -- '1.19.0' "${calls}"
 
 KIND_IP_FAMILY=dual
 if install_cilium test-cluster; then
