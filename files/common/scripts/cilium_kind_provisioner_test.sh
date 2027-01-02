@@ -15,6 +15,7 @@
 # limitations under the License.
 
 # shellcheck source-path=SCRIPTDIR
+# Mocked Cilium provisioning tests, run by the repository's lint target.
 set -euo pipefail
 
 # shellcheck source=./kind_provisioner.sh
