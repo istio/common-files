@@ -37,6 +37,17 @@ function kubectl() {
   return "${kubectl_status}"
 }
 
+function assert_status() {
+  local expected="${1}"
+  shift
+  local actual=0
+  "$@" || actual=$?
+  if [[ "${actual}" != "${expected}" ]]; then
+    echo "Expected exit status ${expected}, got ${actual}: $*" >&2
+    exit 1
+  fi
+}
+
 KIND_IP_FAMILY=ipv4
 api_host=172.18.0.2
 helm_status=0
@@ -63,19 +74,13 @@ if install_cilium test-cluster; then
 fi
 
 api_host=172.18.0.2
-docker_status=1
-if install_cilium test-cluster; then
-  echo "Expected Docker failure to propagate." >&2
-  exit 1
-fi
+docker_status=17
+assert_status 17 install_cilium test-cluster
 
 docker_status=0
-helm_status=1
+helm_status=23
 : > "${calls}"
-if install_cilium test-cluster; then
-  echo "Expected Helm failure to propagate." >&2
-  exit 1
-fi
+assert_status 23 install_cilium test-cluster
 
 if grep -Fxq 'daemonset/cilium' "${calls}"; then
   echo "Must not report rollout success after Helm fails." >&2
@@ -83,8 +88,21 @@ if grep -Fxq 'daemonset/cilium' "${calls}"; then
 fi
 
 helm_status=0
-kubectl_status=1
-if install_cilium test-cluster; then
-  echo "Expected rollout failure to propagate." >&2
-  exit 1
-fi
+kubectl_status=29
+assert_status 29 install_cilium test-cluster
+
+# Exercise the caller too: its later setup steps must not mask install failures.
+function kind() {
+  return 0
+}
+function yq() {
+  return 0
+}
+DEFAULT_CLUSTER_YAML=unused.yaml
+KUBERNETES_CNI=cilium
+kubectl_status=0
+helm_status=23
+assert_status 23 setup_kind_cluster test-cluster "" "" true false
+helm_status=0
+kubectl_status=29
+assert_status 29 setup_kind_cluster test-cluster "" "" true false

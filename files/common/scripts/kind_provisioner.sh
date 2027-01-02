@@ -218,7 +218,7 @@ function setup_kind_cluster() {
       ;;
 
     "cilium")
-      install_cilium "${NAME}" || return
+      install_cilium "${NAME}" || return $?
       ;;
 
     "")
@@ -413,7 +413,7 @@ function install_cilium {
     return 1
   fi
   local API_HOST
-  API_HOST=$(docker inspect --format '{{(index .NetworkSettings.Networks "kind").IPAddress}}' "${NAME}-control-plane") || return
+  API_HOST=$(docker inspect --format '{{(index .NetworkSettings.Networks "kind").IPAddress}}' "${NAME}-control-plane") || return $?
   if [[ -z "${API_HOST}" ]]; then
     echo "Cannot find the kind API server's IPv4 address." >&2
     return 1
@@ -434,7 +434,7 @@ function install_cilium {
     --set bpf.hostLegacyRouting=false --set bpf.masquerade=true \
     --set endpointRoutes.enabled=true \
     --set envoy.enabled=false --set l7Proxy=false \
-    --wait --timeout 5m || return
+    --wait --timeout 5m || return $?
   kubectl rollout status daemonset/cilium -n kube-system --timeout=300s
 }
 
